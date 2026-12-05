@@ -1,5 +1,7 @@
 # Blend
 
+> **Blend has moved to [Swift Audio](https://github.com/novesce/swift-audio).** Visit the new repository for installation instructions, updates, and issue reports.
+
 Blend is a Swift audio preset designer for Linux. Its Adwaita desktop app and command-line tool share one generator for self-contained EasyEffects output presets. Each JSON file contains its EQ, stereo, and dynamics settings. Import a preset directly into EasyEffects, or build one for your headphones or room. [Quick start](#quick-start-on-arch-linux-or-cachyos) · [Preset commands](#choosing-a-preset)
 
 Try **Combined Bass** for the finished AirPods Max 2 tuning. It brings together the firmer kick, deep thump, heavier punch and fuller bass body developed in the listening profiles, with the Galaxy S26+ vocals. [Download Combined Bass](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2, Combined Bass).json>) · [What is combined](#combined-bass-for-airpods-max-2)
