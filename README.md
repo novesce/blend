@@ -6,6 +6,8 @@ Try **Combined Bass** for the finished AirPods Max 2 tuning. It brings together 
 
 **Combined Bass Tactile** adds a firmer kick pulse and a subtle lift to percussion and plucked-note attacks. [Download Tactile](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2, Combined Bass Tactile).json>) · [Tactile settings](#combined-bass-tactile)
 
+Both tunings also have **Universal** versions for uncalibrated stereo headphones and IEMs. [Universal Combined Bass](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal, Combined Bass).json>) · [Universal Tactile](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal, Combined Bass Tactile).json>) · [Build the saved profiles](#universal-combined-bass-and-tactile)
+
 In EasyEffects 8.2.9 or newer, open **Output → Presets** and import one of these presets for uncalibrated stereo outputs. [Universal Tight Kick with S26+ vocals](<presets/Blend Tight Kick Galaxy S26+ Vocals (Universal).json>) · [Atmos Binaural Tight Kick with S26+ vocals](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal).json>) · [Atmos](<presets/Blend Atmos (no correction).json>) · [Fidelity Surround](<presets/Blend Fidelity Surround (no correction).json>)
 
 ### Tight Kick bass
@@ -74,6 +76,8 @@ Run these from the clone, or substitute `blend-audio` for `python blend.py` afte
 | Output or mix | Command |
 | --- | --- |
 | AirPods Max 2 with Tight Kick and Galaxy S26+ Vocals | `python blend.py --tight-kick --hp "AirPods Max 2"` |
+| Universal Combined Bass | `python blend.py --tight-kick --universal --bass-profile combined` |
+| Universal Combined Bass Tactile | `python blend.py --tight-kick --universal --bass-profile tactile` |
 | Original AirPods Max with Tight Kick and Galaxy S26+ Vocals | `python blend.py --tight-kick --galaxy-s26-plus` |
 | Atmos Binaural Tight Kick with Galaxy S26+ Vocals for other headphones | `python blend.py --tight-kick --universal --binaural` |
 | Atmos Binaural Tight Kick tuned for a measured headphone | `python blend.py --tight-kick --binaural --hp "Sennheiser HD 600"` |
@@ -116,7 +120,7 @@ cp "presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2, C
 easyeffects -l "Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2, Combined Bass)"
 ```
 
-For Flatpak, import the JSON in the app or copy it into `~/.var/app/com.github.wwmm.easyeffects/data/easyeffects/output/`. Select a device association in EasyEffects to load it when the headphones reconnect. The `python blend.py --tight-kick --hp "AirPods Max 2"` command generates the base preset. The saved Combined Bass JSON preserves the additional listening adjustments.
+For Flatpak, import the JSON in the app or copy it into `~/.var/app/com.github.wwmm.easyeffects/data/easyeffects/output/`. Select a device association in EasyEffects to load it when the headphones reconnect. The `python blend.py --tight-kick --hp "AirPods Max 2"` command generates the base preset. Add `--bass-profile combined` or `--bass-profile tactile` to export the corresponding saved listening profile.
 
 ### Combined Bass Tactile
 
@@ -138,6 +142,25 @@ The original AirPods Max command writes **Blend Atmos Binaural Tight Kick Galaxy
 Universal Tight Kick uses only EQ and a level meter by default. Use `--limiter` to generate a separate preset with a final limiter, or `--no-limiter` to regenerate the earlier **(Universal, No Limiter)** preset by name.
 
 Run `python blend.py --help` for the full CLI. The Universal, AirPods and speaker Tight Kick presets work offline with the bundled data. Measured headphone and room modes fetch the ASH file index and relevant filters on first use, then cache them under `$XDG_CACHE_HOME/ashbuild` or `~/.cache/ashbuild`.
+
+### Universal Combined Bass and Tactile
+
+These versions carry the Combined Bass and Tactile controls to uncalibrated stereo headphones and IEMs. They use an additional shared EQ stage to remove the bundled AirPods correction, with its overall level referenced to 500–2000 Hz. The correction is limited to ±6 dB and tapered at the measurement's bandwidth edges. The same correction reaches both ears, preserving the center-versus-side vocal balance.
+
+Generate either profile offline from the clone:
+
+```bash
+python blend.py --tight-kick --universal --bass-profile combined
+python blend.py --tight-kick --universal --bass-profile tactile
+```
+
+Select **Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal, Combined Bass Tactile)** in EasyEffects, or load it from a terminal:
+
+```bash
+easyeffects -l "Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal, Combined Bass Tactile)"
+```
+
+Both profiles include the peak limiter and are available as standalone JSON imports and Arch Community Presets. `--compute cuda` uses CUDA for the Universal correction's offline filter design. `--level -2` lowers the saved listening level by 2 dB. The profiles use the saved 48 kHz design and native EQ during playback. Their bass impact and perceived loudness depend on the recording, headphone response and fit.
 
 ### How headphone tuning works
 

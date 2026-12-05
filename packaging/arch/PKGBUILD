@@ -40,6 +40,7 @@ package() {
     install -Dm644 -t "$appdir/kick-fix/irs" "kick-fix/irs/$reference.irs"
     install -Dm644 -t "$appdir/kick-fix/output" "kick-fix/output/$reference.json"
     install -Dm644 -t "$pkgdir/usr/share/easyeffects/output/blend-audio" presets/*.json
+    install -Dm644 -t "$appdir/presets" presets/*Combined*.json
     install -Dm644 -t "$licensedir" LICENSE THIRD_PARTY.md
     install -Dm644 -t "$licensedir/LICENSES" LICENSES/*
     install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md

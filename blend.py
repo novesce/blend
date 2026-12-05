@@ -17,6 +17,8 @@
   python3 blend.py --tight-kick --galaxy-s26-plus  # generate Galaxy S26+ Vocals for Tight Kick
   python3 blend.py --tight-kick --hp 'AirPods Max 2'  # AirPods EQ with automatic headroom, no dynamics
   python3 blend.py --tight-kick --universal  # Galaxy S26+ Vocals for an uncalibrated stereo output
+  python3 blend.py --tight-kick --universal --bass-profile combined  # Combined Bass for stereo headphones
+  python3 blend.py --tight-kick --universal --bass-profile tactile  # Combined Bass with tactile attack detail
   python3 blend.py --tight-kick --universal --binaural  # Atmos Binaural Tight Kick for other headphones
   python3 blend.py --tight-kick --universal --limiter  # opt into a final peak limiter
   python3 blend.py --tight-kick --hp hd600  # adapt to a measured headphone or IEM
@@ -1920,7 +1922,40 @@ def build_tight_kick(a, root, push):
     return render_tight_kick(a, root, push, np)
 
 
+def render_bass_profile(a, root, push, xp):
+    """Export a saved listening profile, removing the AirPods correction for Universal."""
+    profile = {"combined": "Combined Bass", "tactile": "Combined Bass Tactile"}[a.bass_profile]
+    prefix = "Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals"
+    source = Path(__file__).resolve().parent / "presets" / f"{prefix} (AirPods Max 2, {profile}).json"
+    try:
+        preset = json.loads(source.read_text(encoding="utf-8"))["output"]
+        plugins = [(key, preset[key]) for key in preset["plugins_order"]]
+        primary = preset["midside_equalizer#0"]
+        if a.universal:
+            rate, correction = read_ir_wav(DATA / Path(APPLE_CORRECTION).name, APPLE_CORRECTION)
+            measured = tame(mag_db(correction[:, 0], rate))
+            reference = np.mean(measured[(F >= 500) & (F <= 2000)])
+            # Remove the reference headphone response while keeping a midband
+            # level reference. Taper the measurement's unreliable band edges.
+            inverse = np.clip(reference - measured, -6.0, 6.0) * log_window(10, 20, 15000, 21000)
+            fir = minphase(inverse, xp=xp)
+            kernel = np.zeros((len(fir), 4))
+            kernel[:, 0] = kernel[:, 3] = fir
+            shared = fit_native_eq(kernel, FS)
+            plugins.insert(1, shared)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise SystemExit(f"Cannot build the saved bass profile: {error}") from None
+    target = "Universal" if a.universal else "AirPods Max 2"
+    name = f"{prefix} ({a.name or target}, {profile})"
+    set_eq_gain(plugins, primary["input-gain"] + push)
+    write_preset(root, name, plugins)
+    print(f"'{name}': saved {profile} tuning"
+          + (f", Universal correction designed with {'CPU' if xp is np else 'CUDA'} FFTs." if a.universal else "."))
+
+
 def render_tight_kick(a, root, push, xp):
+    if a.bass_profile:
+        return render_bass_profile(a, root, push, xp)
     source = "Blend Atmos Binaural Sub Bass (AirPods Max)"
     eq_only_default = a.universal or a.hp == "AirPods Max 2"
     assets = Path(__file__).resolve().parent / "kick-fix"
@@ -2146,6 +2181,9 @@ def main():
                     "direct left/right playback above the 315 Hz crossover.")
     ap.add_argument("--tight-kick", action="store_true", help="build the saved AirPods tuning, or select a device "
                     "with --universal, --hp, --eq or --speakers (device variants default to Galaxy S26+ Vocals)")
+    ap.add_argument("--bass-profile", choices=("combined", "tactile"),
+                    help="export a saved Combined Bass listening profile with --tight-kick and "
+                    "--universal or --hp 'AirPods Max 2'; includes Galaxy vocals and a peak limiter")
     ap.add_argument("--compute", choices=("auto", "cuda", "cpu"), default="auto",
                     help="Tight Kick offline computation (auto uses CUDA when available). Playback uses EasyEffects.")
     ap.add_argument("--ir-rate", type=int, choices=GRAPH_RATES, default=FS,
@@ -2232,6 +2270,8 @@ def main():
         ap.error("--compute applies to --tight-kick")
     if a.ir_rate != FS and not a.tight_kick:
         ap.error("--ir-rate applies to --tight-kick")
+    if a.bass_profile and not a.tight_kick:
+        ap.error("--bass-profile requires --tight-kick")
     if a.universal:
         if not a.tight_kick:
             ap.error("--universal requires --tight-kick")
@@ -2260,6 +2300,15 @@ def main():
     if a.original_mids and not a.tight_kick:
         ap.error("--original-mids requires --tight-kick")
     if a.tight_kick:
+        if a.bass_profile:
+            if a.speakers or not (a.universal or a.hp == "AirPods Max 2"):
+                ap.error("--bass-profile requires --universal or --hp 'AirPods Max 2'")
+            supported = {"tight_kick", "bass_profile", "universal", "hp", "compute",
+                         "out", "ee_dir", "level", "louder", "name", "galaxy_s26_plus"}
+            for key, value in vars(a).items():
+                if key not in supported and value != ap.get_default(key):
+                    ap.error(f"--{key.replace('_', '-')} does not apply to the saved bass profile")
+            return build_tight_kick(a, root, push)
         if a.binaural and a.speakers:
             ap.error("--binaural with --tight-kick requires headphones")
         if a.hp is not None and a.speakers:

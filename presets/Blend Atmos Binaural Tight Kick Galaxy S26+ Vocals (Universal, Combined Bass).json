@@ -1,0 +1,754 @@
+{
+    "output": {
+        "blocklist": [],
+        "plugins_order": [
+            "midside_equalizer#0",
+            "equalizer#0",
+            "limiter#0",
+            "level_meter#0"
+        ],
+        "midside_equalizer#0": {
+            "bypass": false,
+            "mode": "IIR",
+            "decramp": "Off",
+            "num-bands": 28,
+            "split-channels": true,
+            "balance": 0.0,
+            "input-gain": -3.5,
+            "output-gain": 2.39,
+            "pitch-mid": 0.0,
+            "mid": {
+                "band0": {
+                    "type": "Hi-pass",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 24.0,
+                    "gain": 0.0,
+                    "q": 0.5
+                },
+                "band1": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 65.742,
+                    "gain": 4.874,
+                    "q": 0.7071
+                },
+                "band2": {
+                    "type": "Hi-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 9639.556,
+                    "gain": -8.858,
+                    "q": 0.7816
+                },
+                "band3": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 338.358,
+                    "gain": -3.397,
+                    "q": 0.6474
+                },
+                "band4": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 3167.874,
+                    "gain": 1.307,
+                    "q": 0.669
+                },
+                "band5": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 130.0,
+                    "gain": 4.875,
+                    "q": 0.7071
+                },
+                "band6": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 192.975,
+                    "gain": -6.779,
+                    "q": 0.9
+                },
+                "band7": {
+                    "type": "Hi-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 19965.209,
+                    "gain": -5.221,
+                    "q": 1.0325
+                },
+                "band8": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 72.0,
+                    "gain": 6.5,
+                    "q": 0.8
+                },
+                "band9": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 6676.029,
+                    "gain": -1.456,
+                    "q": 4.4902
+                },
+                "band10": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 12903.937,
+                    "gain": -1.714,
+                    "q": 4.6721
+                },
+                "band11": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 4880.122,
+                    "gain": 0.928,
+                    "q": 2.9766
+                },
+                "band12": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 1636.712,
+                    "gain": 0.68,
+                    "q": 5.1734
+                },
+                "band13": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 593.151,
+                    "gain": -0.351,
+                    "q": 3.9086
+                },
+                "band14": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 350.225,
+                    "gain": 0.523,
+                    "q": 3.8969
+                },
+                "band15": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 2838.34,
+                    "gain": -0.536,
+                    "q": 4.4751
+                },
+                "band16": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 16063.016,
+                    "gain": 0.899,
+                    "q": 3.6948
+                },
+                "band17": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 10450.44,
+                    "gain": 0.834,
+                    "q": 6.451
+                },
+                "band18": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 170.0,
+                    "gain": -1.0,
+                    "q": 0.8
+                },
+                "band19": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": 2.2,
+                    "q": 0.8
+                },
+                "band20": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 245.0,
+                    "gain": -0.9,
+                    "q": 0.9
+                },
+                "band21": {
+                    "type": "Off"
+                },
+                "band22": {
+                    "type": "Off"
+                },
+                "band23": {
+                    "type": "Off"
+                },
+                "band24": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 1466.135,
+                    "gain": 1.716,
+                    "q": 1.1231
+                },
+                "band25": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 4453.142,
+                    "gain": -0.729,
+                    "q": 3.2199
+                },
+                "band26": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 2420.206,
+                    "gain": 0.533,
+                    "q": 4.5891
+                },
+                "band27": {
+                    "type": "Off"
+                }
+            },
+            "pitch-side": 0.0,
+            "side": {
+                "band0": {
+                    "type": "Hi-pass",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 24.0,
+                    "gain": 0.0,
+                    "q": 0.5
+                },
+                "band1": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 65.742,
+                    "gain": 4.874,
+                    "q": 0.7071
+                },
+                "band2": {
+                    "type": "Hi-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 9639.556,
+                    "gain": -8.858,
+                    "q": 0.7816
+                },
+                "band3": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 338.358,
+                    "gain": -3.397,
+                    "q": 0.6474
+                },
+                "band4": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 3167.874,
+                    "gain": 1.307,
+                    "q": 0.669
+                },
+                "band5": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 130.0,
+                    "gain": 4.875,
+                    "q": 0.7071
+                },
+                "band6": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 192.975,
+                    "gain": -6.779,
+                    "q": 0.9
+                },
+                "band7": {
+                    "type": "Hi-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 19965.209,
+                    "gain": -5.221,
+                    "q": 1.0325
+                },
+                "band8": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 72.0,
+                    "gain": 6.5,
+                    "q": 0.8
+                },
+                "band9": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 6676.029,
+                    "gain": -1.456,
+                    "q": 4.4902
+                },
+                "band10": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 12903.937,
+                    "gain": -1.714,
+                    "q": 4.6721
+                },
+                "band11": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 4880.122,
+                    "gain": 0.928,
+                    "q": 2.9766
+                },
+                "band12": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 1636.712,
+                    "gain": 0.68,
+                    "q": 5.1734
+                },
+                "band13": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 593.151,
+                    "gain": -0.351,
+                    "q": 3.9086
+                },
+                "band14": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 350.225,
+                    "gain": 0.523,
+                    "q": 3.8969
+                },
+                "band15": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 2838.34,
+                    "gain": -0.536,
+                    "q": 4.4751
+                },
+                "band16": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 16063.016,
+                    "gain": 0.899,
+                    "q": 3.6948
+                },
+                "band17": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 10450.44,
+                    "gain": 0.834,
+                    "q": 6.451
+                },
+                "band18": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 170.0,
+                    "gain": -1.0,
+                    "q": 0.8
+                },
+                "band19": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": 2.2,
+                    "q": 0.8
+                },
+                "band20": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 245.0,
+                    "gain": -0.9,
+                    "q": 0.9
+                },
+                "band21": {
+                    "type": "Off"
+                },
+                "band22": {
+                    "type": "Off"
+                },
+                "band23": {
+                    "type": "Off"
+                },
+                "band24": {
+                    "type": "Off"
+                },
+                "band25": {
+                    "type": "Off"
+                },
+                "band26": {
+                    "type": "Off"
+                },
+                "band27": {
+                    "type": "Off"
+                }
+            }
+        },
+        "equalizer#0": {
+            "bypass": false,
+            "mode": "IIR",
+            "decramp": "Off",
+            "num-bands": 18,
+            "split-channels": false,
+            "balance": 0.0,
+            "input-gain": 0.0,
+            "output-gain": -0.481,
+            "pitch-left": 0.0,
+            "left": {
+                "band0": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 14183.98,
+                    "gain": 6.628,
+                    "q": 0.9538
+                },
+                "band1": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 4658.457,
+                    "gain": -3.593,
+                    "q": 1.5784
+                },
+                "band2": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 134.183,
+                    "gain": -1.707,
+                    "q": 1.142
+                },
+                "band3": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 744.238,
+                    "gain": 1.483,
+                    "q": 1.1021
+                },
+                "band4": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 64.174,
+                    "gain": 0.713,
+                    "q": 1.0974
+                },
+                "band5": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 10840.307,
+                    "gain": 1.251,
+                    "q": 1.615
+                },
+                "band6": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 1812.781,
+                    "gain": -0.639,
+                    "q": 1.8869
+                },
+                "band7": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 6397.836,
+                    "gain": 1.108,
+                    "q": 7.8978
+                },
+                "band8": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 5033.588,
+                    "gain": -0.75,
+                    "q": 6.706
+                },
+                "band9": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 14621.554,
+                    "gain": -0.933,
+                    "q": 4.5544
+                },
+                "band10": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 1047.048,
+                    "gain": 0.536,
+                    "q": 3.2634
+                },
+                "band11": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 350.673,
+                    "gain": -0.595,
+                    "q": 4.6463
+                },
+                "band12": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 494.162,
+                    "gain": 0.343,
+                    "q": 5.4965
+                },
+                "band13": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 12187.579,
+                    "gain": 0.53,
+                    "q": 8.9987
+                },
+                "band14": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 7729.741,
+                    "gain": -0.522,
+                    "q": 8.9098
+                },
+                "band15": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 9095.164,
+                    "gain": 0.468,
+                    "q": 8.7352
+                },
+                "band16": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 10604.978,
+                    "gain": -0.408,
+                    "q": 8.2248
+                },
+                "band17": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 4218.562,
+                    "gain": 0.447,
+                    "q": 9.0
+                }
+            },
+            "pitch-right": 0.0,
+            "right": {
+                "band0": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 14183.98,
+                    "gain": 6.628,
+                    "q": 0.9538
+                },
+                "band1": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 4658.457,
+                    "gain": -3.593,
+                    "q": 1.5784
+                },
+                "band2": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 134.183,
+                    "gain": -1.707,
+                    "q": 1.142
+                },
+                "band3": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 744.238,
+                    "gain": 1.483,
+                    "q": 1.1021
+                },
+                "band4": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 64.174,
+                    "gain": 0.713,
+                    "q": 1.0974
+                },
+                "band5": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 10840.307,
+                    "gain": 1.251,
+                    "q": 1.615
+                },
+                "band6": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 1812.781,
+                    "gain": -0.639,
+                    "q": 1.8869
+                },
+                "band7": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 6397.836,
+                    "gain": 1.108,
+                    "q": 7.8978
+                },
+                "band8": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 5033.588,
+                    "gain": -0.75,
+                    "q": 6.706
+                },
+                "band9": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 14621.554,
+                    "gain": -0.933,
+                    "q": 4.5544
+                },
+                "band10": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 1047.048,
+                    "gain": 0.536,
+                    "q": 3.2634
+                },
+                "band11": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 350.673,
+                    "gain": -0.595,
+                    "q": 4.6463
+                },
+                "band12": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 494.162,
+                    "gain": 0.343,
+                    "q": 5.4965
+                },
+                "band13": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 12187.579,
+                    "gain": 0.53,
+                    "q": 8.9987
+                },
+                "band14": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 7729.741,
+                    "gain": -0.522,
+                    "q": 8.9098
+                },
+                "band15": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 9095.164,
+                    "gain": 0.468,
+                    "q": 8.7352
+                },
+                "band16": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 10604.978,
+                    "gain": -0.408,
+                    "q": 8.2248
+                },
+                "band17": {
+                    "type": "Bell",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 4218.562,
+                    "gain": 0.447,
+                    "q": 9.0
+                }
+            }
+        },
+        "limiter#0": {
+            "alr": false,
+            "alr-attack": 5.0,
+            "alr-knee": 0.0,
+            "alr-knee-smooth": -5.0,
+            "alr-release": 50.0,
+            "attack": 1.0,
+            "bypass": false,
+            "dithering": "None",
+            "gain-boost": false,
+            "input-gain": 0.0,
+            "input-to-link": -80.01,
+            "input-to-sidechain": -80.01,
+            "link-to-input": -80.01,
+            "link-to-sidechain": -80.01,
+            "lookahead": 2.0,
+            "mode": "Herm Thin",
+            "output-gain": -1.0,
+            "oversampling": "Full x4/24 bit",
+            "release": 35.0,
+            "sidechain-preamp": 0.0,
+            "sidechain-to-input": -80.01,
+            "sidechain-to-link": -80.01,
+            "sidechain-type": "Internal",
+            "stereo-link": 100.0,
+            "threshold": -0.5
+        },
+        "level_meter#0": {
+            "bypass": false
+        }
+    }
+}
