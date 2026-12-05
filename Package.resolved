@@ -1,0 +1,15 @@
+{
+  "originHash" : "58129717c6b4885cfed249e34694d866de9a77e4a8239d5c00a4bbe5335c6e5e",
+  "pins" : [
+    {
+      "identity" : "swift-adwaita",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/makoni/swift-adwaita.git",
+      "state" : {
+        "revision" : "f503642caab043bce5115683c0e9c6b7ad88e6d7",
+        "version" : "2.1.1"
+      }
+    }
+  ],
+  "version" : 3
+}

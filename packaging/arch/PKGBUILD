@@ -1,16 +1,19 @@
 pkgname=blend-audio-git
 pkgver=r1
 pkgrel=1
-pkgdesc='Generate EasyEffects stereo playback presets for headphones and speakers'
-arch=('any')
+pkgdesc='Swift and Adwaita EasyEffects preset designer for headphones and speakers'
+arch=('x86_64')
 url='https://github.com/novesce/blend'
 license=('GPL-3.0-only' 'CC-BY-NC-SA-4.0' 'LicenseRef-MIT-KEMAR')
-depends=('git' 'python' 'python-numpy' 'python-scipy' 'pipewire-audio'
-         'easyeffects>=8.2.9' 'lsp-plugins-lv2' 'calf')
+depends=('swift-language' 'libadwaita>=1.5' 'gtksourceview5' 'git' 'curl'
+         'pipewire-audio' 'easyeffects>=8.2.9' 'lsp-plugins-lv2' 'calf')
+makedepends=('pkgconf')
 optdepends=(
     'wireplumber: manage devices and streams on a desktop PipeWire session'
     'pipewire-alsa: route ALSA default-device clients through PipeWire'
-    'python-cupy: generate Tight Kick filters with CUDA on a supported NVIDIA GPU'
+    'cuda: offline Tight Kick design with cuFFT on a supported NVIDIA GPU'
+    'libpulse: capture desktop playback for the live spectrogram'
+    'ffmpeg: display or save the live spectrogram'
 )
 source=('blend::git+https://github.com/novesce/blend.git')
 sha256sums=('SKIP')
@@ -20,28 +23,18 @@ pkgver() {
     printf 'r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
+build() {
+    cd "$srcdir/blend"
+    make build
+}
+
 check() {
     cd "$srcdir/blend"
-    python -m unittest discover -v
+    make test
 }
 
 package() {
     cd "$srcdir/blend"
-    local appdir="$pkgdir/usr/share/blend-audio"
-    local licensedir="$pkgdir/usr/share/licenses/$pkgname"
-    local reference='Blend Atmos Binaural Sub Bass (AirPods Max)'
-
-    install -Dm755 blend.py "$appdir/blend.py"
-    install -Dm644 -t "$appdir" native_eq.py native_spatial.py
-    install -Dm644 -t "$appdir" 'Arctis Nova Pro Wireless.txt' 'Arctis Nova Pro Wireless Bass.txt'
-    install -d "$pkgdir/usr/bin"
-    ln -s ../share/blend-audio/blend.py "$pkgdir/usr/bin/blend-audio"
-    install -Dm644 -t "$appdir/data" data/voicings.json data/elevation.json data/HpCF_Apple_AirPods_Max__Average.wav
-    install -Dm644 -t "$appdir/kick-fix/irs" "kick-fix/irs/$reference.irs"
-    install -Dm644 -t "$appdir/kick-fix/output" "kick-fix/output/$reference.json"
+    make install PREFIX=/usr DESTDIR="$pkgdir"
     install -Dm644 -t "$pkgdir/usr/share/easyeffects/output/blend-audio" presets/*.json
-    install -Dm644 -t "$appdir/presets" presets/*Combined*.json
-    install -Dm644 -t "$licensedir" LICENSE THIRD_PARTY.md
-    install -Dm644 -t "$licensedir/LICENSES" LICENSES/*
-    install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
 }

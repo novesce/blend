@@ -1,7 +1,7 @@
-__pycache__/
-*.py[cod]
-.venv/
+/.build/
+/.swiftpm/
 /packaging/arch/src/
 /packaging/arch/pkg/
 /packaging/arch/blend/
 /packaging/arch/*.pkg.tar.*
+__pycache__/

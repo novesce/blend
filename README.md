@@ -1,6 +1,6 @@
 # Blend
 
-Blend builds self-contained EasyEffects output presets on Linux. Each JSON file contains its EQ, stereo, and dynamics settings. Import a preset directly into EasyEffects, or build one for your headphones or room. [Quick start](#quick-start-on-arch-linux-or-cachyos) · [Preset commands](#choosing-a-preset)
+Blend is a Swift audio preset designer for Linux. Its Adwaita desktop app and command-line tool share one generator for self-contained EasyEffects output presets. Each JSON file contains its EQ, stereo, and dynamics settings. Import a preset directly into EasyEffects, or build one for your headphones or room. [Quick start](#quick-start-on-arch-linux-or-cachyos) · [Preset commands](#choosing-a-preset)
 
 Try **Combined Bass** for the finished AirPods Max 2 tuning. It brings together the firmer kick, deep thump, heavier punch and fuller bass body developed in the listening profiles, with the Galaxy S26+ vocals. [Download Combined Bass](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2, Combined Bass).json>) · [What is combined](#combined-bass-for-airpods-max-2)
 
@@ -28,16 +28,37 @@ For the vocals on their own, import **Blend Galaxy S26+ Vocals (Universal EQ)** 
 
 ## Quick start on Arch Linux or CachyOS
 
-For a native PipeWire desktop, install the generator, playback engine, and effect plugins. On an existing PulseAudio desktop, installing `pipewire-pulse` switches the PulseAudio server implementation. [Arch PipeWire guide](https://wiki.archlinux.org/title/PipeWire) · [EasyEffects package](https://archlinux.org/packages/extra/x86_64/easyeffects/)
+Install the Swift toolchain from the AUR with yay, then check the compiler version. Blend requires Swift 6.3 or newer. [swift-bin on the AUR](https://aur.archlinux.org/packages/swift-bin)
 
 ```bash
-sudo pacman -Syu --needed git python python-numpy python-scipy \
-    easyeffects lsp-plugins-lv2 calf pipewire pipewire-audio pipewire-pulse pipewire-alsa wireplumber
+yay -S swift-bin
+swift --version
+```
 
+Install the development libraries and audio plugins, then build Blend. The first build downloads the pinned Swift Adwaita binding. On an existing PipeWire desktop, keep using your current PipeWire packages.
+
+```bash
+sudo pacman -S --needed base-devel git curl pkgconf libadwaita gtksourceview5 easyeffects lsp-plugins-lv2 calf
 git clone https://github.com/novesce/blend.git
 cd blend
-python blend.py --tight-kick --universal
+make build
+.build/release/blend-gui
 ```
+
+In **Blend**, select a preset in the library. **Install** adds it to EasyEffects. **Apply** also loads it for listening. Use **Designer** to generate a headphone or speaker preset. For a command-line build of Universal Tight Kick, run:
+
+```bash
+.build/release/blend-audio --tight-kick --universal
+```
+
+To add Blend to your application menu and install both commands for your account:
+
+```bash
+make install PREFIX="$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Add the PATH line to your shell startup file if your distribution doesn't already include that directory. New audio setups need PipeWire audio, a session manager such as WirePlumber, and the PulseAudio compatibility server for PulseAudio applications. [Arch PipeWire guide](https://wiki.archlinux.org/title/PipeWire)
 
 Start EasyEffects, open its **Output** presets and select **Blend Tight Kick Galaxy S26+ Vocals (Universal)**. To load it from a terminal while EasyEffects is running:
 
@@ -71,27 +92,27 @@ The package builds from the GitHub repository. It includes the reference filters
 
 ## Choosing a preset
 
-Run these from the clone, or substitute `blend-audio` for `python blend.py` after installing the Arch package.
+These commands use the installed CLI. From a source checkout, use `.build/release/blend-audio` after running `make build`.
 
 | Output or mix | Command |
 | --- | --- |
-| AirPods Max 2 with Tight Kick and Galaxy S26+ Vocals | `python blend.py --tight-kick --hp "AirPods Max 2"` |
-| Universal Combined Bass | `python blend.py --tight-kick --universal --bass-profile combined` |
-| Universal Combined Bass Tactile | `python blend.py --tight-kick --universal --bass-profile tactile` |
-| Original AirPods Max with Tight Kick and Galaxy S26+ Vocals | `python blend.py --tight-kick --galaxy-s26-plus` |
-| Atmos Binaural Tight Kick with Galaxy S26+ Vocals for other headphones | `python blend.py --tight-kick --universal --binaural` |
-| Atmos Binaural Tight Kick tuned for a measured headphone | `python blend.py --tight-kick --binaural --hp "Sennheiser HD 600"` |
-| Uncalibrated stereo headphones, IEMs, or unfamiliar output | `python blend.py --tight-kick --universal` |
-| Universal Tight Kick with a final limiter | `python blend.py --tight-kick --universal --limiter` |
-| Laptop speakers | `python blend.py --tight-kick --speakers laptop` |
-| Full-range desktop speakers | `python blend.py --tight-kick --speakers desktop` |
-| A measured headphone, such as Sennheiser HD600 | `python blend.py --tight-kick --hp hd600` |
-| SteelSeries Arctis Nova Pro Wireless | `python blend.py --tight-kick --hp "Arctis Nova Pro Wireless"` |
-| Arctis Nova Pro Wireless with the bundled Bass voicing | `python blend.py --tight-kick --hp "Arctis Nova Pro Wireless" --eq "Arctis Nova Pro Wireless Bass.txt"` |
-| A local AutoEQ, Equalizer APO, or REW correction | `python blend.py --tight-kick --eq my-headphones.txt` |
-| Stereo music with virtual room and surround cues | `python blend.py --surround` |
-| Stereo Atmos-style tuning based on R32 measurements | `python blend.py --atmos` |
-| An existing binaural mix with independent ear channels | `python blend.py --binaural` |
+| AirPods Max 2 with Tight Kick and Galaxy S26+ Vocals | `blend-audio --tight-kick --hp "AirPods Max 2"` |
+| Universal Combined Bass | `blend-audio --tight-kick --universal --bass-profile combined` |
+| Universal Combined Bass Tactile | `blend-audio --tight-kick --universal --bass-profile tactile` |
+| Original AirPods Max with Tight Kick and Galaxy S26+ Vocals | `blend-audio --tight-kick --galaxy-s26-plus` |
+| Atmos Binaural Tight Kick with Galaxy S26+ Vocals for other headphones | `blend-audio --tight-kick --universal --binaural` |
+| Atmos Binaural Tight Kick tuned for a measured headphone | `blend-audio --tight-kick --binaural --hp "Sennheiser HD 600"` |
+| Uncalibrated stereo headphones, IEMs, or unfamiliar output | `blend-audio --tight-kick --universal` |
+| Universal Tight Kick with a final limiter | `blend-audio --tight-kick --universal --limiter` |
+| Laptop speakers | `blend-audio --tight-kick --speakers laptop` |
+| Full-range desktop speakers | `blend-audio --tight-kick --speakers desktop` |
+| A measured headphone, such as Sennheiser HD600 | `blend-audio --tight-kick --hp hd600` |
+| SteelSeries Arctis Nova Pro Wireless | `blend-audio --tight-kick --hp "Arctis Nova Pro Wireless"` |
+| Arctis Nova Pro Wireless with the bundled Bass voicing | `blend-audio --tight-kick --hp "Arctis Nova Pro Wireless" --eq "Arctis Nova Pro Wireless Bass.txt"` |
+| A local AutoEQ, Equalizer APO, or REW correction | `blend-audio --tight-kick --eq my-headphones.txt` |
+| Stereo music with virtual room and surround cues | `blend-audio --surround` |
+| Stereo Atmos-style tuning based on R32 measurements | `blend-audio --atmos` |
+| An existing binaural mix with independent ear channels | `blend-audio --binaural` |
 
 The AirPods Max 2 preset uses the project's saved AirPods Max calibration and S26+ vocal EQ. Add `--limiter` to the Max 2 command to generate a separate peak-limited preset. [Import the AirPods Max 2 preset](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2).json>)
 
@@ -120,7 +141,7 @@ cp "presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2, C
 easyeffects -l "Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2, Combined Bass)"
 ```
 
-For Flatpak, import the JSON in the app or copy it into `~/.var/app/com.github.wwmm.easyeffects/data/easyeffects/output/`. Select a device association in EasyEffects to load it when the headphones reconnect. The `python blend.py --tight-kick --hp "AirPods Max 2"` command generates the base preset. Add `--bass-profile combined` or `--bass-profile tactile` to export the corresponding saved listening profile.
+For Flatpak, import the JSON in the app or copy it into `~/.var/app/com.github.wwmm.easyeffects/data/easyeffects/output/`. Select a device association in EasyEffects to load it when the headphones reconnect. The `blend-audio --tight-kick --hp "AirPods Max 2"` command generates the base preset. Add `--bass-profile combined` or `--bass-profile tactile` to export the corresponding saved listening profile.
 
 ### Combined Bass Tactile
 
@@ -141,7 +162,7 @@ The original AirPods Max command writes **Blend Atmos Binaural Tight Kick Galaxy
 
 Universal Tight Kick uses only EQ and a level meter by default. Use `--limiter` to generate a separate preset with a final limiter, or `--no-limiter` to regenerate the earlier **(Universal, No Limiter)** preset by name.
 
-Run `python blend.py --help` for the full CLI. The Universal, AirPods and speaker Tight Kick presets work offline with the bundled data. Measured headphone and room modes fetch the ASH file index and relevant filters on first use, then cache them under `$XDG_CACHE_HOME/ashbuild` or `~/.cache/ashbuild`.
+Run `blend-audio --help` for the full CLI. The Universal, AirPods and speaker Tight Kick presets work offline with the bundled data. Measured headphone and room modes fetch the ASH file index and relevant filters on first use, then cache them under `$XDG_CACHE_HOME/ashbuild` or `~/.cache/ashbuild`.
 
 ### Universal Combined Bass and Tactile
 
@@ -150,8 +171,8 @@ These versions carry the Combined Bass and Tactile controls to uncalibrated ster
 Generate either profile offline from the clone:
 
 ```bash
-python blend.py --tight-kick --universal --bass-profile combined
-python blend.py --tight-kick --universal --bass-profile tactile
+blend-audio --tight-kick --universal --bass-profile combined
+blend-audio --tight-kick --universal --bass-profile tactile
 ```
 
 Select **Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal, Combined Bass Tactile)** in EasyEffects, or load it from a terminal:
@@ -164,7 +185,7 @@ Both profiles include the peak limiter and are available as standalone JSON impo
 
 ### How headphone tuning works
 
-Use `--hp` with a model name to apply a stored headphone measurement. For an unlisted model, `python blend.py --tight-kick --hp "My Headphones" --eq my-headphones.txt` uses your local correction. Omit `--eq` to generate an uncalibrated preset labeled with that model. Use `python blend.py --find-hp "Arctis"` to see available ASH matches. The Arctis Nova Pro Wireless profile combines the wired Nova Pro measurement with the bundled wireless correction. To select the Bass voicing from outside the clone after installing the Arch package, pass `--eq "/usr/share/blend-audio/Arctis Nova Pro Wireless Bass.txt"`.
+Use `--hp` with a model name to apply a stored headphone measurement. For an unlisted model, `blend-audio --tight-kick --hp "My Headphones" --eq my-headphones.txt` uses your local correction. Omit `--eq` to generate an uncalibrated preset labeled with that model. Use `blend-audio --find-hp "Arctis"` to see available ASH matches. The Arctis Nova Pro Wireless profile combines the wired Nova Pro measurement with the bundled wireless correction. To select the Bass voicing from outside the clone after installing the Arch package, pass `--eq "/usr/share/blend-audio/Arctis Nova Pro Wireless Bass.txt"`.
 
 Blend measures the generated EQ’s strongest bass peak from 20–140 Hz against its median level from 400–1500 Hz. At the design rate, it adds a 125 Hz shelving cut to both channels only when the bass exceeds the target. At default settings, the target is 5 dB above the mids for ordinary headphone playback and 3 dB for Voice. The bundled Arctis Bass voicing adds 2 dB to that allowance, giving its Tight Kick preset a 7 dB target. Headphone fit, ear-pad seal and the driver's bass extension still determine how much bass reaches your ears.
 
@@ -172,13 +193,7 @@ Blend checks EQ headroom at 44.1, 48, 88.2, 96, 176.4 and 192 kHz. Measured Stee
 
 ## Other Linux distributions and Flatpak
 
-Use a PipeWire session with WirePlumber and EasyEffects 8.2.9 or newer for the Mid-Side Equalizer. For native EasyEffects, install your distribution's LSP LV2 and Calf LV2 packages. Tight Kick uses LSP effects. Some other Blend presets also use Calf. The generator needs Git, Python 3.10 or newer, NumPy and SciPy. You can install the Python dependencies in a virtual environment from the clone:
-
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+Use a PipeWire session with WirePlumber and EasyEffects 8.2.9 or newer for the Mid-Side Equalizer. For native EasyEffects, install your distribution's LSP LV2 and Calf LV2 packages. Tight Kick uses LSP effects. Some other Blend presets also use Calf. To build from source, install Swift 6.3 or newer, GNU Make, pkg-config and the GTK4, libadwaita 1.5 or newer, and GtkSourceView 5 development packages. On Debian-family systems the corresponding development packages include `libgtk-4-dev`, `libadwaita-1-dev` and `libgtksourceview-5-dev`. Measured designs use Git and curl for first-time downloads. Run `make build` and launch `.build/release/blend-gui` or `.build/release/blend-audio`.
 
 Alternatively, install EasyEffects from Flathub and launch it once. From the clone, generate the preset into its data directory and select it in the app. [EasyEffects on Flathub](https://flathub.org/apps/com.github.wwmm.easyeffects)
 
@@ -188,7 +203,7 @@ flatpak run com.github.wwmm.easyeffects
 ```
 
 ```bash
-python blend.py --tight-kick --universal \
+blend-audio --tight-kick --universal \
     --ee-dir "$HOME/.var/app/com.github.wwmm.easyeffects/data/easyeffects"
 ```
 
@@ -196,21 +211,20 @@ Blend detects existing Flatpak data first. If you also use native EasyEffects, t
 
 ## CUDA and processing rate
 
-With a working NVIDIA driver on Arch or CachyOS, install `python-cupy` to enable CUDA. The default `--compute auto` picks a working backend. Use `--compute cuda` to require GPU generation or `--compute cpu` to require CPU generation. [Arch CuPy package](https://archlinux.org/packages/extra/x86_64/python-cupy/)
+On supported NVIDIA hardware, Swift loads the CUDA runtime and cuFFT for offline filter design. Install a compatible NVIDIA driver and CUDA toolkit to request GPU generation. Playback runs in EasyEffects. The default backend is `auto`; choose `cpu` or `cuda` to request a specific backend.
 
 ```bash
-sudo pacman -S --needed python-cupy
-python blend.py --tight-kick --galaxy-s26-plus --compute cuda
+blend-audio --tight-kick --galaxy-s26-plus --compute cuda
 ```
 
 Tight Kick fits its EQ at 48 kHz by default. Use `--ir-rate 96000` to optimize the native bands for a 96 kHz graph. The preset plays directly at the graph rate without resampling an external impulse.
 
 ## Live spectrogram
 
-From the clone, run `python live_spectrogram.py` to view the spectrum at the output, or add `--pre` to see the signal entering EasyEffects. The display shows the louder channel at each frequency. The viewer uses NumPy, Matplotlib with a GUI backend, and the PulseAudio tools `pactl` and `parec`. On PipeWire it uses `pw-dump` to find EasyEffects’ output. Use `--source NAME.monitor` to select a specific output from `pactl list short sources`.
+Run `blend-audio spectrogram` to view the signal going to the output device. Add `--pre` to inspect the audio entering EasyEffects or `--source NAME.monitor` to select an explicit monitor. The Swift analyzer shows the louder channel in each logarithmic frequency band. The live display uses FFplay and the capture uses `parec` and `pactl`. On Arch, install `ffmpeg` and `libpulse` for this feature.
 
 ## Tests and licenses
 
-`python -m unittest discover -v` checks the exported bass and vocal response, headroom, limiter selection, dry and measured-room routing, recovery from an interrupted preset write, and the spectrogram’s stereo analysis and monitor selection. Tests generate their presets in temporary directories.
+Run `make test` from a checkout. The tests check the saved bass settings, calibration and headroom, CPU and optional CUDA filter design, spatial routing, spectrogram analysis and preset installation. Tests write to temporary directories.
 
-The Python code and tests use **GNU GPL version 3 only**. The bundled acoustic data have separate terms, including CC BY-NC-SA 4.0 for the voicing curves and Tight Kick reference impulse. See the notices before redistributing filters or using the measurement data commercially. [GPLv3](LICENSE) · [Audio data licenses and attribution](THIRD_PARTY.md)
+Blend's Swift code and tests use **GNU GPL version 3 only**. The bundled acoustic data have separate terms, including CC BY-NC-SA 4.0 for the voicing curves and Tight Kick reference impulse. [GPLv3](LICENSE) · [Audio data licenses and attribution](THIRD_PARTY.md)

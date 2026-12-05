@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Blend
+GenericName=EasyEffects Preset Designer
+Comment=Build and apply audio presets for headphones and speakers
+Exec=blend-gui
+Icon=audio-headphones
+Type=Application
+Categories=AudioVideo;Audio;GTK;
+Keywords=PipeWire;EasyEffects;Equalizer;Bass;Headphones;Spatial;
+StartupNotify=true

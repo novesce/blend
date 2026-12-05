@@ -1,6 +1,8 @@
 # Audio data and credits
 
-Blend's Python code, tests and project-authored preset settings use GPL-3.0-only. The acoustic data have their own terms. [Software license](LICENSE)
+Blend's Swift code, tests and project-authored preset settings use GPL-3.0-only. The acoustic data have their own terms. [Software license](LICENSE)
+
+The GUI links the **swift-adwaita** library by Sergey Armodin, distributed under the MIT license. [Project](https://github.com/makoni/swift-adwaita) · [License notice](LICENSES/swift-adwaita-MIT.txt)
 
 ## Bundled audio data
 
