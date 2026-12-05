@@ -10,10 +10,10 @@
         "equalizer#0": {
             "balance": 0.0,
             "bypass": false,
-            "input-gain": -16.5,
+            "input-gain": -7.0,
             "mode": "IIR",
-            "num-bands": 17,
-            "output-gain": 0.0,
+            "num-bands": 18,
+            "output-gain": -2.3,
             "pitch-left": 0.0,
             "pitch-right": 0.0,
             "split-channels": false,
@@ -204,6 +204,14 @@
                     "solo": false,
                     "type": "Bell",
                     "width": 4.0
+                },
+                "band17": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -11.39,
+                    "q": 0.7071
                 }
             },
             "right": {
@@ -393,6 +401,14 @@
                     "solo": false,
                     "type": "Bell",
                     "width": 4.0
+                },
+                "band17": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -11.39,
+                    "q": 0.7071
                 }
             }
         },
@@ -405,7 +421,7 @@
                 "compression-mode": "Downward",
                 "compressor-enable": true,
                 "knee": -3.0,
-                "makeup": 3.3,
+                "makeup": 0.0,
                 "mute": false,
                 "ratio": 1.8,
                 "release-threshold": -80.01,
@@ -619,7 +635,7 @@
                 "split-frequency": 10500.0,
                 "stereo-split-source": "Left/Right"
             },
-            "bypass": false,
+            "bypass": true,
             "compressor-mode": "Modern",
             "dry": -80.01,
             "envelope-boost": "None",
@@ -633,9 +649,6 @@
             "sidechain-to-link": -80.01,
             "stereo-split": false,
             "wet": 0.0
-        },
-        "level_meter#0": {
-            "bypass": false
         },
         "limiter#0": {
             "alr": false,
@@ -654,7 +667,7 @@
             "link-to-sidechain": -80.01,
             "lookahead": 20.0,
             "mode": "Herm Wide",
-            "output-gain": 0.0,
+            "output-gain": -1.0,
             "oversampling": "Full x4/24 bit",
             "release": 20.0,
             "sidechain-preamp": 0.0,
@@ -663,6 +676,9 @@
             "sidechain-type": "Internal",
             "stereo-link": 100.0,
             "threshold": -0.5
+        },
+        "level_meter#0": {
+            "bypass": false
         }
     }
 }

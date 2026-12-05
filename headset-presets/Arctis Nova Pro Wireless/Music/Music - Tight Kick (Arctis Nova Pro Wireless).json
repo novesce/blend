@@ -11,11 +11,11 @@
             "bypass": false,
             "mode": "IIR",
             "decramp": "Off",
-            "num-bands": 25,
+            "num-bands": 26,
             "split-channels": true,
             "balance": 0.0,
-            "input-gain": -18.0,
-            "output-gain": 2.833,
+            "input-gain": -7.0,
+            "output-gain": -2.27,
             "pitch-mid": 0.0,
             "mid": {
                 "band0": {
@@ -217,6 +217,14 @@
                     "frequency": 2417.893,
                     "gain": 0.535,
                     "q": 4.604
+                },
+                "band25": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -8.85,
+                    "q": 0.7071
                 }
             },
             "pitch-side": 0.0,
@@ -405,6 +413,14 @@
                 },
                 "band24": {
                     "type": "Off"
+                },
+                "band25": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -8.85,
+                    "q": 0.7071
                 }
             }
         },
@@ -417,7 +433,7 @@
                 "compression-mode": "Downward",
                 "compressor-enable": true,
                 "knee": -3.0,
-                "makeup": 3.3,
+                "makeup": 0.0,
                 "mute": false,
                 "ratio": 1.8,
                 "release-threshold": -80.01,
@@ -631,7 +647,7 @@
                 "split-frequency": 10500.0,
                 "stereo-split-source": "Left/Right"
             },
-            "bypass": false,
+            "bypass": true,
             "compressor-mode": "Modern",
             "dry": -80.01,
             "envelope-boost": "None",
@@ -663,7 +679,7 @@
             "link-to-sidechain": -80.01,
             "lookahead": 20.0,
             "mode": "Herm Wide",
-            "output-gain": 0.0,
+            "output-gain": -1.0,
             "oversampling": "Full x4/24 bit",
             "release": 20.0,
             "sidechain-preamp": 0.0,

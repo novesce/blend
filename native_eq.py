@@ -3,7 +3,7 @@
 
 import numpy as np
 from scipy.fft import next_fast_len
-from scipy.optimize import least_squares
+from scipy.optimize import brentq, least_squares
 from scipy.signal import resample_poly, sosfilt
 
 
@@ -274,14 +274,110 @@ def eq_peak_bound(plugin, rate, *, transients):
     For transients, bound sample peaks and the four phases of a reconstructed waveform.
     """
     cfg = plugin[1] if isinstance(plugin, tuple) else plugin
-    mid_side = "mid" in cfg
-    channels = ("mid", "side") if mid_side else ("left", "right")
-    bands = [[cfg[ch][f"band{i}"] for i in range(cfg["num-bands"])] for ch in channels]
-    # LSP computes and normalizes its biquads in single precision. Bass poles
-    # can move at high graph rates; reserve the larger of the design and playback estimates.
-    bounds = [_stereo_peak([_cascade(group, rate, playback) for group in bands],
-                           rate, mid_side, transients) for playback in (False, True)]
-    return float(max(bounds) * 10 ** (cfg["output-gain"] / 20))
+    return headphone_eq_bound([("equalizer#0", cfg)], rate, transients=transients)
+
+
+def _eq_groups(plugins):
+    """Combine adjacent native EQs in the same channel basis; keep their scalar gain separate."""
+    groups, gain, previous = [], 0.0, None
+    for name, cfg in plugins:
+        if cfg.get("bypass", False):
+            continue
+        if not name.startswith(("equalizer#", "midside_equalizer#")):
+            previous = None
+            continue
+        channels = ("mid", "side") if "mid" in cfg else ("left", "right")
+        # The caller sets the first input trim after measuring the filters.
+        gain += cfg["output-gain"] + (cfg["input-gain"] if groups else 0.0)
+        if channels != previous:
+            groups.append((channels, [[], []]))
+        for channel, bands in zip(channels, groups[-1][1]):
+            bands.extend(cfg[channel][f"band{i}"] for i in range(cfg["num-bands"]))
+        previous = channels
+    return groups, gain
+
+
+def _stereo_magnitude(filters, z, mid_side):
+    a, b = [np.prod(_response(bank, z), axis=0) for bank in filters]
+    return (abs(a + b) + abs(a - b)) / 2 if mid_side else np.maximum(abs(a), abs(b))
+
+
+def headphone_eq_bound(plugins, rate, *, transients):
+    """Linear EQ gain bound excluding the primary input trim and non-EQ effects.
+
+    A shared bass shelf next to the primary EQ is part of the same cascade.
+    Separate ear EQs or intervening effects require independent EQ bounds.
+    """
+    groups, gain = _eq_groups(plugins)
+    bound = 10 ** (gain / 20)
+    for channels, bands in groups:
+        # LSP's single-precision bass poles can differ from the design model.
+        bound *= max(_stereo_peak([_cascade(b, rate, playback) for b in bands],
+                                  rate, channels[0] == "mid", transients)
+                     for playback in (False, True))
+    return float(bound)
+
+
+def shape_headphone_bass(plugins, rate, *, target_db=5.0):
+    """Attenuate excessive bass with shared 125 Hz low shelving filters.
+
+    Target the 20–140 Hz peak relative to the median over 400–1500 Hz.
+    Return the total shelf attenuation in dB, or zero when already on target.
+    """
+    groups, gain = _eq_groups(plugins)
+    if not groups:
+        return 0.0
+    bass = np.geomspace(20, 140, 257)
+    mids = np.geomspace(400, 1500, 129)
+    z = np.exp(-2j * np.pi * np.r_[bass, mids] / rate)
+    db = np.full(z.size, gain)
+    for channels, bands in groups:
+        db += _db(_stereo_magnitude([_cascade(b, rate) for b in bands], z, channels[0] == "mid"))
+
+    def excess(shaped):
+        return shaped[:bass.size].max() - np.median(shaped[bass.size:]) - target_db
+
+    if excess(db) <= 0.02:
+        return 0.0
+
+    def shelf_response(gain):
+        return _db(_response(_sos("Lo-shelf", 125.0, gain, 0.7071, rate), z))
+
+    # Fit the smallest number of equal-gain sections. A peak near the shelf
+    # corner only receives about half its DC cut; one band can run out of range.
+    # Sharing the cut evenly keeps the transition narrower than a saturated
+    # section followed by a shallow one.
+    full_cut = shelf_response(-24.0)
+    for sections in range(1, 33):
+        remaining = excess(db + sections * full_cut)
+        if remaining <= 0:
+            break
+    else:
+        raise ValueError(f"Bass peak exceeds the {target_db:g} dB target by {remaining:.2f} dB "
+                         "even with 32 full-cut 125 Hz shelves. Reduce the source EQ boost.")
+    gain = brentq(lambda g: excess(db + sections * shelf_response(g)), -24, 0)
+    shelf_gain = np.floor(100 * gain) / 100
+    shelf = _band("Lo-shelf", 125.0, shelf_gain, 0.7071)
+    index, (name, primary) = next((i, entry) for i, entry in enumerate(plugins)
+                                  if entry[0].startswith(("equalizer#", "midside_equalizer#"))
+                                  and not entry[1].get("bypass", False))
+    channels = groups[0][0]
+    count = primary["num-bands"]
+    available = min(32 - count, sections)
+    for i in range(count, count + available):
+        for ch in channels:
+            primary[ch][f"band{i}"] = shelf.copy()
+    primary["num-bands"] = count + available
+    if sections > available:
+        # Keep every fitted band. Match the primary's basis so its cascade
+        # (including phase) can still be measured jointly for headroom.
+        names = {key for key, _ in plugins}
+        prefix = name.split("#")[0]
+        instance = next(i for i in range(len(names) + 1) if f"{prefix}#{i}" not in names)
+        left = [shelf.copy() for _ in range(sections - available)]
+        right = [shelf.copy() for _ in left]
+        plugins.insert(index + 1, _eq_settings(left, right, channels, instance=instance))
+    return round(float(-sections * shelf_gain), 2)
 
 
 def _stereo_peak(filters, rate, mid_side, transients):
@@ -306,6 +402,5 @@ def _stereo_peak(filters, rate, mid_side, transients):
     else:
         hz = np.r_[0.0, np.geomspace(1.0, rate * 0.5, 8192)]
         z = np.exp(-2j * np.pi * hz / rate)
-        a, b = [np.prod(_response(bank, z), axis=0) if len(bank) else np.ones_like(z) for bank in filters]
-        bound = np.max((abs(a + b) + abs(a - b)) / 2 if mid_side else np.maximum(abs(a), abs(b)))
+        bound = np.max(_stereo_magnitude(filters, z, mid_side))
     return bound

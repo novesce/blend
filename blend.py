@@ -15,7 +15,7 @@
   python3 blend.py --binaural-bass       # Binaural's ear separation with Fidelity's low end
   python3 blend.py --tight-kick          # generate Tight Kick with Galaxy Mids Voice Focus Plus
   python3 blend.py --tight-kick --galaxy-s26-plus  # generate Galaxy S26+ Vocals for Tight Kick
-  python3 blend.py --tight-kick --hp 'AirPods Max 2'  # AirPods EQ, -7 dB input, no dynamics
+  python3 blend.py --tight-kick --hp 'AirPods Max 2'  # AirPods EQ with automatic headroom, no dynamics
   python3 blend.py --tight-kick --universal  # Galaxy S26+ Vocals for an uncalibrated stereo output
   python3 blend.py --tight-kick --universal --binaural  # Atmos Binaural Tight Kick for other headphones
   python3 blend.py --tight-kick --universal --limiter  # opt into a final peak limiter
@@ -67,7 +67,8 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
-from native_eq import S26_VOCAL_BELLS, compact_universal_eq, eq_peak_bound, fit_ear_balance, fit_native_eq
+from native_eq import (S26_VOCAL_BELLS, compact_universal_eq, eq_peak_bound, fit_ear_balance,
+                       fit_native_eq, headphone_eq_bound, shape_headphone_bass)
 from native_spatial import spatial_plugins
 from scipy.io import wavfile
 from scipy.ndimage import minimum_filter1d
@@ -105,6 +106,8 @@ ROOMS = {  # id: (name, RT60 s)
 
 # Measured response summaries and their sources are documented in THIRD_PARTY.md.
 DATA = Path(__file__).resolve().parent / "data"
+APPLE_CORRECTION = "HpCFs/FIRs_Stereo/Apple/HpCF_Apple_AirPods_Max__Average.wav"
+ARCTIS_WIRELESS = "Arctis Nova Pro Wireless"
 VOICING_HZ = 20 * 2 ** (np.arange(60) / 6)
 VOICINGS = json.loads((DATA / "voicings.json").read_text(encoding="utf-8"))
 assert all(len(v) == len(VOICING_HZ) for v in VOICINGS.values())
@@ -369,11 +372,13 @@ def pretty(base):
     return base.replace("_", " ")
 
 
-def pick_hp(models, query):
+def pick_hp(models, query, *, allow_missing=False):
     q = query.lower().replace("_", " ").split()
     qj = "".join(q)
     hits = [b for b in models if all(w in pretty(b).lower() for w in q) or qj in pretty(b).lower().replace(" ", "")]
     if not hits:
+        if allow_missing:
+            return None, None
         raise SystemExit(f"'{query}' isn't in the ASH database. try --find-hp with fewer words, or make a "
                          "diffuse-field EQ for it on autoeq.app and pass that file with --eq")
     exact = [b for b in hits if qj in (pretty(b).lower().replace(" ", ""),
@@ -387,6 +392,53 @@ def pick_hp(models, query):
         raise SystemExit(1)
     s = models[hits[0]]
     return hits[0], s.get("Average") or s.get("-") or s[sorted(s)[0]]
+
+
+def headphone_profile(query, eq=None, models=None):
+    """Resolve the measurement separately from the user-facing preset name."""
+    query = (query or "").strip()
+    if not query or query.casefold() == "none":
+        return "Universal", None, None
+    if Path(query).name != query or query in (".", ".."):
+        raise SystemExit("Use a headphone model name without path separators.")
+    key = re.sub(r"[\s_-]+", "", query.casefold())
+    if key.removeprefix("apple") in ("airpodsmax", "airpodsmax2"):
+        return ("AirPods Max 2" if key.endswith("2") else "AirPods Max"), APPLE_CORRECTION, None
+    if models is None:
+        models = hp_models(index())
+    base, path = pick_hp(models, query, allow_missing=True)
+    if base:
+        return pretty(base), path, None
+    if key.removeprefix("steelseries") == "arctisnovaprowireless":
+        _, path = pick_hp(models, "SteelSeries Arctis Nova Pro")
+        delta = DATA.parent / (ARCTIS_WIRELESS + ".txt")
+        # The two bundled Wireless EQs already contain the wired-to-wireless
+        # GraphicEQ. A separate user EQ still layers on top of the correct model.
+        if eq and arctis_graphic_eq(eq) == arctis_graphic_eq(delta):
+            delta = None
+        return "SteelSeries " + ARCTIS_WIRELESS, path, delta
+    print(f"No stored measurement for '{query}'. Auto-tuning "
+          + ("from your EQ file." if eq else "from the uncalibrated response."), file=sys.stderr)
+    return query + (", custom EQ" if eq else ", uncalibrated"), None, None
+
+
+def arctis_graphic_eq(path):
+    return next((line.casefold() for line in eq_lines(path)
+                 if line.casefold().startswith("graphiceq:")), None)
+
+
+def headphone_correction(path):
+    sr, h = fetch(path)
+    return [tame(mag_db(h[:, e % h.shape[1]], sr)) for e in (0, 1)]
+
+
+def bass_target(a, mode="music"):
+    target = 3.0 if mode == "voice" else 5.0
+    # The published Bass variant is an intentional bass voicing on top of
+    # the same correction. An arbitrary calibration filename has no effect.
+    if mode != "voice" and a.eq and eq_lines(a.eq) == eq_lines(DATA.parent / (ARCTIS_WIRELESS + " Bass.txt")):
+        return 7.0
+    return target
 
 
 def read_ir_wav(source, label):
@@ -566,16 +618,23 @@ def apo_filter_db(spec):
     return biquad_db(kind, fc, gain or 0.0, q)
 
 
-def eq_file_db(path):
-    """Import common EQ from an APO, AutoEq or REW text export. Overall gain is calibrated separately."""
-    db, used = np.zeros(len(F)), 0
+def read_eq_lines(path):
     try:
         raw = Path(path).expanduser().read_bytes()
     except OSError as error:
         raise SystemExit(f"Cannot read EQ file: {error}") from None
     encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
-    for line_no, line in enumerate(raw.decode(encoding, errors="replace").splitlines(), 1):
-        line = line.partition("#")[0].strip()
+    return [line.partition("#")[0].strip() for line in raw.decode(encoding, errors="replace").splitlines()]
+
+
+def eq_lines(path):
+    return [line for line in read_eq_lines(path) if line]
+
+
+def eq_file_db(path):
+    """Import common EQ from an APO, AutoEq or REW text export. Overall gain is calibrated separately."""
+    db, used = np.zeros(len(F)), 0
+    for line_no, line in enumerate(read_eq_lines(path), 1):
         key, sep, value = line.partition(":")
         if not sep:
             continue
@@ -1611,6 +1670,40 @@ def set_eq_gain(filters, gain):
     filters[0][1]["input-gain"] = float(gain)
 
 
+def tune_headphone(plugins, model, *, rate=FS, target_db=5.0, trim=0.0, max_input=0.0, level_offset=0.0):
+    """Set bass and digital headroom from the actual fitted stereo EQ."""
+    plugins[:] = [(key, cfg) for key, cfg in plugins if not
+                  (key.startswith("loudness#") and not cfg.get("clipping") and
+                   all(cfg.get(k, 0) == 0 for k in ("volume", "input-gain", "output-gain")))]
+    for key, cfg in plugins:
+        if key == "multiband_compressor#1":
+            # The calibrated bass shelf replaces the secondary bass compressor.
+            # Game and Voice keep their upstream dynamics.
+            cfg["bypass"] = True
+            cfg["band0"]["makeup"] = min(cfg["band0"]["makeup"], 0.0)
+    cut = shape_headphone_bass(plugins, rate, target_db=target_db)
+    limiter = next((cfg for key, cfg in plugins if key.startswith("limiter#") and not cfg["bypass"]), None)
+    ceiling = limiter["threshold"] - 2.0 if limiter else -1.0
+    if limiter:
+        # Leave room for reconstruction peaks after the limiter's oversampling filter.
+        limiter["output-gain"] = min(limiter["output-gain"], -1.0)
+    bound = max(headphone_eq_bound(plugins, r, transients=limiter is None) for r in GRAPH_RATES)
+    safe = min(0.0, max_input, float(np.floor(10 * (ceiling - 20 * np.log10(bound))) / 10)) + level_offset
+    equalizers = [(key, cfg) for key, cfg in plugins
+                  if key.startswith(("equalizer#", "midside_equalizer#")) and not cfg["bypass"]]
+    primary = equalizers[0][1]
+    nova = re.fullmatch(r"SteelSeries Arctis Nova(?: [^,]+)?", model, flags=re.IGNORECASE) is not None
+    gain = -7.0 if nova else max(safe, -36.0)
+    output = round(primary["output-gain"] + min(0.0, safe - gain), 2)
+    if not np.isfinite(output) or not -36.0 <= output <= 36.0:
+        raise SystemExit("The headphone EQ exceeds the available gain range. Reduce the correction boost.")
+    primary["output-gain"] = output
+    gain = round(gain + trim, 2)
+    set_eq_gain(equalizers, gain)
+    print(f"    {model}: bass shelf {-cut:+.2f} dB, EQ input {gain:+.2f} dB, output {output:+.2f} dB")
+    return gain
+
+
 def write_preset(root, name, plugins):
     """Publish one self-contained JSON atomically, including when replacing a legacy preset."""
     directory = root / "output"
@@ -1649,7 +1742,7 @@ def binaural_with_fidelity_bass(K):
 
 
 def write_fidelity(root, name, K, trim, autogain=False, rear=None, surround=0.0, binaural_bass=False,
-                   spatial=False, room=False, strength=0.0):
+                   spatial=False, room=False, strength=0.0, headphone="Universal", target_db=5.0):
     """Reserve headroom for full-scale tones, including L/R adding in phase at either ear.
 
     This frequency-response bound covers sustained sinusoids. Transients can
@@ -1660,28 +1753,32 @@ def write_fidelity(root, name, K, trim, autogain=False, rear=None, surround=0.0,
     peak = max(np.max(H[:, 0] + H[:, 2]), np.max(H[:, 1] + H[:, 3]))
     headroom = max(0.0, 20 * np.log10(max(peak, 1e-12)))
     gain = float(np.floor(10 * (LIMIT["threshold"] - headroom + trim)) / 10)
-    # Both presets must apply the same input trim to the original bass.
+    # Use the unmodified reference headroom when adding the surround paths.
     ceiling = 10 ** ((LIMIT["threshold"] - gain + trim) / 20)
     K = binaural_with_fidelity_bass(K) if binaural_bass else add_surround(K, rear, surround, ceiling)
     filters = native_filters(K, spatial=spatial, room=room, surround=strength)
-    gain = min(gain, peak_trim(filters, LIMIT["threshold"] - 1.0) + trim)
-    set_eq_gain(filters, gain)
     plugins = [("autogain#0", p_autogain(-16.0))] if autogain else []
     plugins += filters + [("limiter#0", p_limiter()), ("level_meter#0", {"bypass": False})]
+    if headphone is None:
+        gain = min(gain, peak_trim(filters, LIMIT["threshold"] - 1.0) + trim)
+        set_eq_gain(filters, gain)
+    else:
+        gain = tune_headphone(plugins, headphone, target_db=target_db, trim=trim)
     write_preset(root, name, plugins)
     print(f"    '{name}': EQ input {gain:+.1f} dB, limiter set to {LIMIT['threshold']:.1f} dBTP")
 
 
 
 def build_binaural(a, root, push):
-    # Both inputs already represent ear signals. Keep the identical FIR on
-    # each diagonal and leave both cross paths exactly zero.
-    h = minphase(eq_file_db(a.eq)) if a.eq else np.array([1.0])
-    K = np.zeros((max(128, len(h)), 4))
-    K[:len(h), 0] = K[:len(h), 3] = h
-    label = a.name or (Path(a.eq).stem if a.eq else "")
+    model, path, factory = headphone_profile(a.hp, a.eq)
+    common = sum((eq_file_db(p) for p in (factory, a.eq) if p), np.zeros_like(F))
+    dev = headphone_correction(path) if path else (0, 0)
+    ears = [minphase(common + d) for d in dev] if path or a.eq else [np.ones(1)] * 2
+    K = np.zeros((max(128, len(ears[0])), 4))
+    K[:len(ears[0]), 0], K[:len(ears[1]), 3] = ears
+    label = a.name or (model if a.hp and model != "Universal" else Path(a.eq).stem if a.eq else "")
     name = "Blend Binaural" + (f" ({label})" if label else "")
-    write_fidelity(root, name, K, push)
+    write_fidelity(root, name, K, push, headphone=model, target_db=bass_target(a))
     print(f"into {root}. Pick '{name}' for a headphone mix rendered upstream.")
 
 
@@ -1700,36 +1797,38 @@ def portable_kick_base(a, reference, xp):
     """Choose or adapt the Tight Kick design reference for the selected output."""
     speaker = a.speakers
     label = {"laptop": "Laptop Speakers", "desktop": "Desktop Speakers"}.get(speaker, "Universal")
+    path = a.hp_path
+    if not speaker:
+        label = a.headphone
+    if path == APPLE_CORRECTION:
+        if not a.eq:
+            return reference, label, False
+        custom = minphase(eq_file_db(a.eq), xp=xp)
+        return (kick_convolve(reference, custom, xp),
+                f"{label}, {Path(a.eq).stem}", True)
     if a.binaural:
         # The saved Atmos Binaural response contains the same average AirPods
         # correction on both ears. Undo it on every path, retaining the shared
         # listening target and the full-band voicing of the reference.
-        path = DATA / "HpCF_Apple_AirPods_Max__Average.wav"
+        reference_file = DATA / Path(APPLE_CORRECTION).name
         try:
-            sr, hp = read_ir_wav(path, path.name)
+            sr, hp = read_ir_wav(reference_file, reference_file.name)
         except (OSError, ValueError) as error:
             raise SystemExit(f"Cannot read the bundled AirPods reference correction: {error}") from None
         inverse = minphase(-tame(mag_db(hp[:, 0], sr)), xp=xp)
         base = finalize(kick_convolve(reference, inverse, xp))
+        if path:
+            left, right = headphone_correction(path)
+            # A device correction acts on the ear receiving the sound, including its cross path.
+            left = kick_convolve(base[:, ::2], minphase(left, xp=xp), xp)
+            right = kick_convolve(base[:, 1::2], minphase(right, xp=xp), xp)
+            base = np.column_stack((left[:, 0], right[:, 0], left[:, 1], right[:, 1]))
+        for correction in (a.factory_eq, a.eq):
+            if correction:
+                base = kick_convolve(base, minphase(eq_file_db(correction), xp=xp), xp)
         if a.eq:
-            base = kick_convolve(base, minphase(eq_file_db(a.eq), xp=xp), xp)
             label += f", {Path(a.eq).stem}"
         return base, label, True
-    model = a.hp and a.hp.casefold() != "none"
-    reference_model = "Apple_AirPods_Max"
-    if model:
-        if a.hp in ("AirPods Max", "AirPods Max 2"):
-            base = reference_model
-        else:
-            base, path = pick_hp(hp_models(index()), a.hp)
-        if base == reference_model:
-            label = "AirPods Max 2" if a.hp == "AirPods Max 2" else "AirPods Max"
-            if not a.eq:
-                return reference, label, False
-            custom = minphase(eq_file_db(a.eq), xp=xp)
-            return (kick_convolve(reference, custom, xp),
-                    f"{label}, {Path(a.eq).stem}", True)
-        label = pretty(base)
 
     transition = 0.5 - 0.5 * np.cos(np.pi * np.clip(np.log2(np.maximum(F, 1.0) / 150.0), 0, 1))
     voice_base = (tone_db(parse_mix(ATMOS_MIX)) + atmos_punch_db(MODES["music"]) +
@@ -1744,12 +1843,11 @@ def portable_kick_base(a, reference, xp):
         db += biquad_db("HP", 100.0 if speaker == "laptop" else 20.0)
 
     device = [np.zeros_like(F), np.zeros_like(F)]
-    if model:
+    if path:
         # HpCFs target a diffuse field. Add the matching headphone target in the
         # upper range; in the saved bass range only replace the AirPods calibration.
         sr, hp = fetch(path)
-        ref_path = "HpCFs/FIRs_Stereo/Apple/HpCF_Apple_AirPods_Max__Average.wav"
-        ref_rate, ref_hp = fetch(ref_path)
+        ref_rate, ref_hp = read_ir_wav(DATA / Path(APPLE_CORRECTION).name, APPLE_CORRECTION)
         sr_h, target = fetch("Additional_Filters/FIRs_Stereo/Diffuse-Field_Target_to_Harman_Target.wav")
         harman = mag_db(target[:, 0], sr_h)
         mids = (F >= 500) & (F <= 2000)
@@ -1762,6 +1860,8 @@ def portable_kick_base(a, reference, xp):
         offset = np.mean([np.mean(d[mids]) for d in device])
         bandwidth = log_window(10.0, 20.0, 15000.0, 21000.0)
         device = [np.clip(d - offset * transition, -12.0, 6.0) * bandwidth for d in device]
+    if a.factory_eq:
+        db += eq_file_db(a.factory_eq)
     if a.eq:
         custom = eq_file_db(a.eq)
         if speaker == "laptop":
@@ -1794,6 +1894,10 @@ def align_portable_kick(kernel, delay_ms, xp):
 
 def build_tight_kick(a, root, push):
     """Generate the saved AirPods reference or a Tight Kick preset for another output."""
+    a.headphone, a.hp_path, a.factory_eq = (None, None, None) if a.speakers else headphone_profile(
+        a.hp or ("none" if a.eq else "AirPods Max"), a.eq)
+    if not a.speakers and not a.hp_path:
+        a.universal = True
     mode = getattr(a, "compute", "auto")
     if mode != "cpu":
         try:
@@ -1829,7 +1933,7 @@ def render_tight_kick(a, root, push, xp):
         excluded = {"equalizer#0"}
         if eq_only_default:
             excluded.add("multiband_compressor#1")
-        else:
+        elif a.speakers:
             preset["multiband_compressor#1"]["band0"]["makeup"] = 3.3
         tail = [(key, preset[key]) for key in preset["plugins_order"] if key not in excluded]
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -1949,13 +2053,13 @@ def render_tight_kick(a, root, push, xp):
     if without_limiter:
         tail = [(key, settings) for key, settings in tail if key != "limiter#0"]
         ceiling = min(ceiling, -1.0)
-    if without_limiter and a.galaxy_s26_plus and not a.eq:
-        gain = -7.0
+    plugins = filters + tail
+    if a.headphone:
+        gain = tune_headphone(plugins, a.headphone, rate=a.ir_rate, target_db=bass_target(a), trim=push)
     else:
-        gain = min(gain, peak_trim(filters, ceiling, transients=without_limiter))
-    gain += push
-    set_eq_gain(filters, gain)
-    write_preset(root, name, filters + tail)
+        gain = min(gain, peak_trim(filters, ceiling, transients=without_limiter)) + push
+        set_eq_gain(filters, gain)
+    write_preset(root, name, plugins)
     print(f"'{name}': native playback EQ, input {gain:+.1f} dB; reference designed with "
           f"{'CPU' if xp is np else 'CUDA'} FFTs.")
     print(f"Wrote the standalone output preset to {root / 'output'}.")
@@ -1978,7 +2082,7 @@ def build_no_room(a, modes, root, push, tone, harman, dev, label):
         # or crossover whose bass arrival needs to be compensated.
         K = finalize(K)
         name = preset_name(["Blend"], mode, "fidelity", label, no_room=True)
-        write_fidelity(root, name, K, push, a.leveler)
+        write_fidelity(root, name, K, push, a.leveler, headphone=a.headphone, target_db=bass_target(a, mode))
     print(f"into {root}. pick the No Room preset in EasyEffects > Presets.")
 
 
@@ -2023,7 +2127,8 @@ def parse_mix(text):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     device = ap.add_mutually_exclusive_group()
-    device.add_argument("--hp", help='headphones/IEMs from the ASH db (default "airpods max"), or "none"')
+    device.add_argument("--hp", help='headphone/IEM model for automatic bass and gain. Uses ASH when available; '
+                        'unlisted models can use a local --eq. Use "none" for Universal.')
     device.add_argument("--universal", action="store_true",
                         help="use an uncalibrated stereo output with --tight-kick (alias for --hp none)")
     ap.add_argument("--eq", help="EQ file (AutoEQ/APO/REW) for anything not in the db, or for speakers")
@@ -2035,10 +2140,10 @@ def main():
     ap.add_argument("--no-room", action="store_true", help="Blend Fidelity tonal and headphone EQ with "
                     "independent left/right channels. Room, width, height and ear-fit controls are inactive.")
     ap.add_argument("--binaural", action="store_true", help="preserve an already-rendered headphone signal. "
-                    "With --tight-kick --universal, use the Atmos Binaural Tight Kick reference. "
-                    "Optional --eq applies the same user EQ to both ears. Works offline.")
+                    "With --tight-kick, use the Atmos Binaural Tight Kick reference. "
+                    "Optional --hp selects a headphone correction and --eq applies the same user EQ to both ears.")
     ap.add_argument("--binaural-bass", action="store_true", help="use the Fidelity bass response with "
-                    "direct left/right playback above the 315 Hz crossover. Uses Fidelity's trim.")
+                    "direct left/right playback above the 315 Hz crossover.")
     ap.add_argument("--tight-kick", action="store_true", help="build the saved AirPods tuning, or select a device "
                     "with --universal, --hp, --eq or --speakers (device variants default to Galaxy S26+ Vocals)")
     ap.add_argument("--compute", choices=("auto", "cuda", "cpu"), default="auto",
@@ -2155,8 +2260,8 @@ def main():
     if a.original_mids and not a.tight_kick:
         ap.error("--original-mids requires --tight-kick")
     if a.tight_kick:
-        if a.binaural and not a.universal:
-            ap.error("--binaural with --tight-kick requires an uncalibrated target (--universal or --hp none)")
+        if a.binaural and a.speakers:
+            ap.error("--binaural with --tight-kick requires headphones")
         if a.hp is not None and a.speakers:
             ap.error("choose one Tight Kick target using --hp, --universal or --speakers")
         if a.hp is not None and not a.hp.strip():
@@ -2171,7 +2276,7 @@ def main():
                 ap.error(f"--{key.replace('_', '-')} does not apply to the saved Tight Kick tuning")
         return build_tight_kick(a, root, push)
     if a.binaural and a.atmos is None:
-        supported = {"binaural", "eq", "name", "level", "louder", "out", "ee_dir"}
+        supported = {"binaural", "hp", "eq", "name", "level", "louder", "out", "ee_dir"}
         for key, value in vars(a).items():
             if key not in supported and value != ap.get_default(key):
                 ap.error(f"--{key.replace('_', '-')} does not apply to an already-rendered headphone signal")
@@ -2241,12 +2346,16 @@ def main():
     hp_query = a.hp if a.hp is not None else ("none" if a.eq else "airpods max")
     dev = [np.zeros(len(F)), np.zeros(len(F))]
     label, iem = "no correction", False
-    if hp_query.lower() != "none":
-        base, path = pick_hp(models, hp_query)
-        sr, h = fetch(path)
-        dev = [tame(mag_db(h[:, e % h.shape[1]], sr)) for e in (0, 1)]
-        label = pretty(base).split(" ", 1)[-1]
-        iem = bool(IEM_WORDS.search(pretty(base)))
+    a.headphone, path, factory = headphone_profile(hp_query, a.eq, models)
+    if path:
+        dev = headphone_correction(path)
+        label = a.headphone if path == APPLE_CORRECTION else a.headphone.split(" ", 1)[-1]
+        iem = bool(IEM_WORDS.search(a.headphone))
+    elif a.headphone != "Universal":
+        label = a.headphone
+    if factory:
+        delta = eq_file_db(factory)
+        dev = [d + delta for d in dev]
     if a.eq:
         eqd = eq_file_db(a.eq)
         dev = [d + eqd for d in dev]
@@ -2418,10 +2527,12 @@ def write_variants(a, root, K, ref, mode, levels, head, label, push, rear=None):
     spatial = not (a.speakers or a.binaural or a.binaural_bass) and (M["style"] != "stereo" or rear is not None)
     room = spatial and a.space > 0 and (M["space"] > 0 or rear is not None)
     strength = a.atmos or a.surround or 0.0
+    headphone = None if a.speakers else a.headphone
+    target_db = bass_target(a, mode) if headphone else 5.0
     if "fidelity" in choices:
         name = preset_name(head, mode, "fidelity", label, a.surround is not None, a.binaural_bass)
         write_fidelity(root, name, K, push, a.leveler, rear, a.surround or 0.0, a.binaural_bass,
-                       spatial=spatial, room=room, strength=strength)
+                       spatial=spatial, room=room, strength=strength, headphone=headphone, target_db=target_db)
     legacy = [v for v in choices if v != "fidelity"]
     if not legacy:
         return
@@ -2440,18 +2551,23 @@ def write_variants(a, root, K, ref, mode, levels, head, label, push, rear=None):
     filters = native_filters(K, spatial=spatial, room=room, surround=strength)
     # Loudness matching the old room response can drive the limiter continuously.
     # Preserve the selected level offsets after allowing for the actual native filters.
-    clean_gain = peak_trim(filters, -2.0)
+    clean_gain = peak_trim(filters, -2.0) if not headphone else None
     for v, (gain, _), offset in zip(legacy, results, offsets):
-        gain = min(gain, clean_gain + offset)
         name = preset_name(head, mode, v, label)
-        set_eq_gain(filters, gain)
-        plugins = chain(a, dyn_mode, filters, guarded=use_guarded, leveler=use_leveler)
+        if not headphone:
+            gain = min(gain, clean_gain + offset)
+            set_eq_gain(filters, gain)
+        plugins = chain(a, dyn_mode, copy.deepcopy(filters) if headphone else filters,
+                        guarded=use_guarded, leveler=use_leveler)
         if punchy_atmos:
             # Keep the native filters directly in front of the fast peak limiter.
             plugins = [(k, cfg) for k, cfg in plugins if k != "loudness#0"]
             for k, cfg in plugins:
                 if k == "limiter#0":
                     cfg.update({"threshold": -0.5, "lookahead": 2.0, "attack": 1.0, "release": 30.0})
+        if headphone:
+            gain = tune_headphone(plugins, headphone, target_db=target_db, trim=push,
+                                  max_input=gain - offset, level_offset=LEVELS[v][1])
         write_preset(root, name, plugins)
         print(f"    '{name}': native EQ input {gain:+.1f} dB")
 

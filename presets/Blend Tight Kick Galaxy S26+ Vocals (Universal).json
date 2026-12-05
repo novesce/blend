@@ -9,10 +9,10 @@
             "bypass": false,
             "mode": "IIR",
             "decramp": "Off",
-            "num-bands": 12,
+            "num-bands": 13,
             "split-channels": true,
             "balance": 0.0,
-            "input-gain": -7.0,
+            "input-gain": -17.3,
             "output-gain": 0.0,
             "pitch-mid": 0.0,
             "mid": {
@@ -111,6 +111,14 @@
                     "frequency": 4200.0,
                     "gain": -0.8,
                     "q": 1.15
+                },
+                "band12": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -7.17,
+                    "q": 0.7071
                 }
             },
             "pitch-side": 0.0,
@@ -195,6 +203,14 @@
                 },
                 "band11": {
                     "type": "Off"
+                },
+                "band12": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -7.17,
+                    "q": 0.7071
                 }
             }
         },

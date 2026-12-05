@@ -3,6 +3,7 @@
         "blocklist": [],
         "plugins_order": [
             "midside_equalizer#0",
+            "midside_equalizer#1",
             "crossfeed#0",
             "delay#0",
             "delay#1",
@@ -18,8 +19,8 @@
             "num-bands": 32,
             "split-channels": true,
             "balance": 0.0,
-            "input-gain": -16.4,
-            "output-gain": 1.566,
+            "input-gain": -15.8,
+            "output-gain": 1.57,
             "pitch-mid": 0.0,
             "mid": {
                 "band0": {
@@ -499,10 +500,42 @@
                 }
             }
         },
-        "crossfeed#0": {
+        "midside_equalizer#1": {
             "bypass": false,
+            "mode": "IIR",
+            "decramp": "Off",
+            "num-bands": 1,
+            "split-channels": false,
+            "balance": 0.0,
             "input-gain": 0.0,
             "output-gain": 0.0,
+            "pitch-mid": 0.0,
+            "mid": {
+                "band0": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -4.19,
+                    "q": 0.7071
+                }
+            },
+            "pitch-side": 0.0,
+            "side": {
+                "band0": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -4.19,
+                    "q": 0.7071
+                }
+            }
+        },
+        "crossfeed#0": {
+            "bypass": false,
+            "input-gain": -24.0,
+            "output-gain": 24.0,
             "fcut": 700,
             "feed": 14.0
         },
@@ -1056,7 +1089,7 @@
             "link-to-sidechain": -80.01,
             "lookahead": 5.0,
             "mode": "Herm Thin",
-            "output-gain": 0.0,
+            "output-gain": -1.0,
             "oversampling": "True Peak/24 bit",
             "release": 20.0,
             "sidechain-preamp": 0.0,

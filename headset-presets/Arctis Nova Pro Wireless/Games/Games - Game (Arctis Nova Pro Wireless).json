@@ -5,8 +5,8 @@
             "filter#0",
             "multiband_compressor#0",
             "deesser#0",
-            "loudness#0",
             "midside_equalizer#0",
+            "midside_equalizer#1",
             "crossfeed#0",
             "delay#0",
             "delay#1",
@@ -286,18 +286,6 @@
             "sc-listen": false,
             "threshold": -26.0
         },
-        "loudness#0": {
-            "bypass": false,
-            "input-gain": 0.0,
-            "output-gain": 0.0,
-            "mode": "IIR",
-            "fft": "4096",
-            "iir-approximation": "High",
-            "std": "ISO226-2023",
-            "volume": 0.0,
-            "clipping": false,
-            "clipping-range": 6.0
-        },
         "midside_equalizer#0": {
             "bypass": false,
             "mode": "IIR",
@@ -305,8 +293,8 @@
             "num-bands": 32,
             "split-channels": true,
             "balance": 0.0,
-            "input-gain": -22.5,
-            "output-gain": 0.996,
+            "input-gain": -7.0,
+            "output-gain": -7.2,
             "pitch-mid": 0.0,
             "mid": {
                 "band0": {
@@ -761,10 +749,42 @@
                 }
             }
         },
-        "crossfeed#0": {
+        "midside_equalizer#1": {
             "bypass": false,
+            "mode": "IIR",
+            "decramp": "Off",
+            "num-bands": 1,
+            "split-channels": false,
+            "balance": 0.0,
             "input-gain": 0.0,
             "output-gain": 0.0,
+            "pitch-mid": 0.0,
+            "mid": {
+                "band0": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -10.79,
+                    "q": 0.7071
+                }
+            },
+            "pitch-side": 0.0,
+            "side": {
+                "band0": {
+                    "type": "Lo-shelf",
+                    "mode": "APO (DR)",
+                    "slope": "x1",
+                    "frequency": 125.0,
+                    "gain": -10.79,
+                    "q": 0.7071
+                }
+            }
+        },
+        "crossfeed#0": {
+            "bypass": false,
+            "input-gain": -24.0,
+            "output-gain": 24.0,
             "fcut": 700,
             "feed": 11.0
         },
@@ -1524,7 +1544,7 @@
                 "split-frequency": 10500.0,
                 "stereo-split-source": "Left/Right"
             },
-            "bypass": false,
+            "bypass": true,
             "compressor-mode": "Modern",
             "dry": -80.01,
             "envelope-boost": "None",
@@ -1556,7 +1576,7 @@
             "link-to-sidechain": -80.01,
             "lookahead": 5.0,
             "mode": "Herm Thin",
-            "output-gain": 0.0,
+            "output-gain": -1.0,
             "oversampling": "True Peak/24 bit",
             "release": 20.0,
             "sidechain-preamp": 0.0,

@@ -100,7 +100,9 @@ def spatial_plugins(samples, rate, *, spatial=False, room=False, surround=0.0):
         # Use whole dB as EasyEffects versions truncate the feed on application.
         attenuation = np.clip(-10 * np.log10(delayed_ratio), 5, 11) + 4 * surround
         plugins.append(("crossfeed#0", {
-            "bypass": False, "input-gain": 0.0, "output-gain": 0.0,
+            # libbs2b clips internally at full scale. Keep the signal below that
+            # point and restore its level in EasyEffects' floating-point output.
+            "bypass": False, "input-gain": -24.0, "output-gain": 24.0,
             "fcut": 700, "feed": float(round(attenuation)),
         }))
     if room:

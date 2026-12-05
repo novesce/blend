@@ -6,13 +6,13 @@ In EasyEffects 8.2.9 or newer, open **Output → Presets** and import one of the
 
 ### Tight Kick bass
 
-Listen to a kick over a sustained synth bass. Ideally you can feel the weight of the bass note and still pick out the front edge of each drum hit. The native EQ follows the bass contour of the Tight Kick reference. Its minimum-phase filters have their own timing, so drum attacks can differ from the former phase-aligned impulse. Universal and AirPods Max 2 use fixed EQ and leave kick and sub-bass dynamics intact. The other device-specific Tight Kick presets also compress the deepest bass peaks. The laptop preset puts the punch around 125–150 Hz, where small speakers have a better chance of reproducing it.
+Listen to a kick over a sustained synth bass. Ideally you can feel the weight of the bass note and still pick out the front edge of each drum hit. The native EQ follows the bass contour of the Tight Kick reference. Its minimum-phase filters have their own timing, so drum attacks can differ from the former phase-aligned impulse. Headphone Tight Kick presets shape the low end with fixed EQ during playback. Universal and AirPods Max 2 default to limiter-free playback. The laptop preset puts the punch around 125–150 Hz, where small speakers have a better chance of reproducing it.
 
 ### Galaxy S26+ Vocals
 
 On a track with a centered lead vocal and wide guitars, listen for how easily you can follow the words when the guitars come in. Inspired by the Galaxy S26+ speaker response, Blend gives the center a gentle lift around 1.25 and 2.3 kHz and eases back around 4.2 kHz. The adjustment follows whatever the left and right channels have in common, so a centered snare gets some of that shaping too. [S26+ speaker measurements](https://www.notebookcheck.net/Will-the-Exynos-2600-save-the-unwanted-flagship-Samsung-Galaxy-S26-review.1272005.0.html#c15994743)
 
-For the vocals on their own, import **Blend Galaxy S26+ Vocals (Universal EQ)** into the EasyEffects **Output** presets. It uses three Mid-Side Equalizer bands and a 4 dB input trim. The full Universal Tight Kick preset includes the blended Atmos, Apple, Sonic, KEF, GSX, and DTS tonal curves. [Vocal-only EQ preset](<presets/Blend Galaxy S26+ Vocals (Universal EQ).json>) · [Voicing measurements](THIRD_PARTY.md#voicing-curves)
+For the vocals on their own, import **Blend Galaxy S26+ Vocals (Universal EQ)** into the EasyEffects **Output** presets. It uses three Mid-Side Equalizer bands and a 8.2 dB input trim. The full Universal Tight Kick preset includes the blended Atmos, Apple, Sonic, KEF, GSX, and DTS tonal curves. [Vocal-only EQ preset](<presets/Blend Galaxy S26+ Vocals (Universal EQ).json>) · [Voicing measurements](THIRD_PARTY.md#voicing-curves)
 
 ### Spatial audio on headphones
 
@@ -61,7 +61,7 @@ sudo pacman -S --needed base-devel
 blend-audio --tight-kick --universal
 ```
 
-The package builds from the GitHub repository. It includes the reference filters, data credits, and license texts. The bundled presets appear under **Output → Community Presets** in EasyEffects 8.2.9 or newer.
+The package builds from the GitHub repository. It includes the reference filters, both Arctis Nova Pro Wireless correction files, data credits, and license texts. The bundled presets appear under **Output → Community Presets** in EasyEffects 8.2.9 or newer.
 
 ## Choosing a preset
 
@@ -72,25 +72,36 @@ Run these from the clone, or substitute `blend-audio` for `python blend.py` afte
 | AirPods Max 2 with Tight Kick and Galaxy S26+ Vocals | `python blend.py --tight-kick --hp "AirPods Max 2"` |
 | Original AirPods Max with Tight Kick and Galaxy S26+ Vocals | `python blend.py --tight-kick --galaxy-s26-plus` |
 | Atmos Binaural Tight Kick with Galaxy S26+ Vocals for other headphones | `python blend.py --tight-kick --universal --binaural` |
+| Atmos Binaural Tight Kick tuned for a measured headphone | `python blend.py --tight-kick --binaural --hp "Sennheiser HD 600"` |
 | Uncalibrated stereo headphones, IEMs, or unfamiliar output | `python blend.py --tight-kick --universal` |
 | Universal Tight Kick with a final limiter | `python blend.py --tight-kick --universal --limiter` |
 | Laptop speakers | `python blend.py --tight-kick --speakers laptop` |
 | Full-range desktop speakers | `python blend.py --tight-kick --speakers desktop` |
 | A measured headphone, such as Sennheiser HD600 | `python blend.py --tight-kick --hp hd600` |
+| SteelSeries Arctis Nova Pro Wireless | `python blend.py --tight-kick --hp "Arctis Nova Pro Wireless"` |
+| Arctis Nova Pro Wireless with the bundled Bass voicing | `python blend.py --tight-kick --hp "Arctis Nova Pro Wireless" --eq "Arctis Nova Pro Wireless Bass.txt"` |
 | A local AutoEQ, Equalizer APO, or REW correction | `python blend.py --tight-kick --eq my-headphones.txt` |
 | Stereo music with virtual room and surround cues | `python blend.py --surround` |
 | Stereo Atmos-style tuning based on R32 measurements | `python blend.py --atmos` |
 | An existing binaural mix with independent ear channels | `python blend.py --binaural` |
 
-The AirPods Max 2 preset uses the project's saved AirPods Max calibration and S26+ vocal EQ. Its −7 dB input and bass boost can take loud signals above full scale. Add `--limiter` to the Max 2 command to generate a separate peak-limited preset. [Import the AirPods Max 2 preset](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2).json>)
+The AirPods Max 2 preset uses the project's saved AirPods Max calibration and S26+ vocal EQ. Add `--limiter` to the Max 2 command to generate a separate peak-limited preset. [Import the AirPods Max 2 preset](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max 2).json>)
 
-**Atmos Binaural Tight Kick (Universal)** carries the full Atmos Binaural tuning over to other stereo headphones and IEMs. During generation, Blend removes the measured AirPods correction from the saved reference, then applies Tight Kick alignment and the S26+ vocal EQ. The standalone preset uses a −7 dB EQ input and a level meter, with no compressor, limiter, or added room effects. Loud bass can clip at this gain. [Import the Universal Atmos Binaural preset](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal).json>)
+**Atmos Binaural Tight Kick (Universal)** carries the Atmos Binaural tuning over to other stereo headphones and IEMs. During generation, Blend removes the measured AirPods correction from the saved reference, then applies Tight Kick alignment and the S26+ vocal EQ. The standalone preset uses EQ and a level meter. [Import the Universal Atmos Binaural preset](<presets/Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (Universal).json>)
 
 The original AirPods Max command writes **Blend Atmos Binaural Tight Kick Galaxy S26+ Vocals (AirPods Max)**. Running `--tight-kick` alone selects the earlier **Galaxy Mids Voice Focus Plus** variant. All spatial modes take stereo PCM input. Any Dolby Atmos object decoding or head tracking happens upstream.
 
-Universal Tight Kick uses only EQ and a level meter by default. The standard Galaxy S26+ Vocals version has a −7.0 dB EQ input and 0 dB output. Its bass boost can take loud signals above full scale. For the previous −21.2 dB input on the stock 48 kHz preset, add `--level -14.2`. Use `--limiter` to generate a separate preset with a final limiter, or `--no-limiter` to regenerate the earlier **(Universal, No Limiter)** preset by name.
+Universal Tight Kick uses only EQ and a level meter by default. Use `--limiter` to generate a separate preset with a final limiter, or `--no-limiter` to regenerate the earlier **(Universal, No Limiter)** preset by name.
 
 Run `python blend.py --help` for the full CLI. The Universal, AirPods and speaker Tight Kick presets work offline with the bundled data. Measured headphone and room modes fetch the ASH file index and relevant filters on first use, then cache them under `$XDG_CACHE_HOME/ashbuild` or `~/.cache/ashbuild`.
+
+### How headphone tuning works
+
+Use `--hp` with a model name to apply a stored headphone measurement. For an unlisted model, `python blend.py --tight-kick --hp "My Headphones" --eq my-headphones.txt` uses your local correction. Omit `--eq` to generate an uncalibrated preset labeled with that model. Use `python blend.py --find-hp "Arctis"` to see available ASH matches. The Arctis Nova Pro Wireless profile combines the wired Nova Pro measurement with the bundled wireless correction. To select the Bass voicing from outside the clone after installing the Arch package, pass `--eq "/usr/share/blend-audio/Arctis Nova Pro Wireless Bass.txt"`.
+
+Blend measures the generated EQ’s strongest bass peak from 20–140 Hz against its median level from 400–1500 Hz. At the design rate, it adds a 125 Hz shelving cut to both channels only when the bass exceeds the target. At default settings, the target is 5 dB above the mids for ordinary headphone playback and 3 dB for Voice. The bundled Arctis Bass voicing adds 2 dB to that allowance, giving its Tight Kick preset a 7 dB target. Headphone fit, ear-pad seal and the driver's bass extension still determine how much bass reaches your ears.
+
+Blend checks EQ headroom at 44.1, 48, 88.2, 96, 176.4 and 192 kHz. Measured SteelSeries Arctis Nova models start at −7 dB input and use extra EQ output attenuation when needed. Other headphone presets choose their input trim from the fitted response. Headphone presets use the calibrated EQ for bass. Game and Voice retain their dedicated dynamics. Presets with a limiter reserve 1 dB at its output for intersample peaks. `--level` adjusts the calibrated level in dB, and positive values use some of the available headroom.
 
 ## Other Linux distributions and Flatpak
 

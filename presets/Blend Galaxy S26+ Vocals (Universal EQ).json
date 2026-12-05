@@ -8,7 +8,7 @@
             "decramp": "Off",
             "split-channels": true,
             "num-bands": 3,
-            "input-gain": -4.0,
+            "input-gain": -8.2,
             "output-gain": 0.0,
             "balance": 0.0,
             "pitch-mid": 0.0,

@@ -33,6 +33,7 @@ package() {
 
     install -Dm755 blend.py "$appdir/blend.py"
     install -Dm644 -t "$appdir" native_eq.py native_spatial.py
+    install -Dm644 -t "$appdir" 'Arctis Nova Pro Wireless.txt' 'Arctis Nova Pro Wireless Bass.txt'
     install -d "$pkgdir/usr/bin"
     ln -s ../share/blend-audio/blend.py "$pkgdir/usr/bin/blend-audio"
     install -Dm644 -t "$appdir/data" data/voicings.json data/elevation.json data/HpCF_Apple_AirPods_Max__Average.wav
